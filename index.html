@@ -90,6 +90,7 @@
     margin: -4px;
   }
   .bar:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .panel.locked .bar { cursor: default; }
 
   .box {
     height: 24px;
@@ -148,12 +149,7 @@
   }
   .menu h2 { margin: 0 0 4px; text-align: center; font-family: var(--display); font-weight: normal; font-size: 24px; color: #fff; }
   .menu p { margin: 0 0 14px; text-align: center; color: var(--muted); font-size: 20px; }
-  .menu .opt {
-    display: flex; justify-content: space-between; align-items: baseline;
-    width: 100%; margin-bottom: 12px; text-align: left; padding: 8px 14px;
-  }
-  .menu .opt span { font-size: 26px; }
-  .menu .opt small { font-size: 19px; opacity: .75; }
+  .menu .opt { display: block; width: 100%; margin-bottom: 12px; text-align: center; padding: 8px 14px; }
   .menu .close { width: 100%; margin-top: 4px; color: var(--text); background: var(--panel-edge);
     box-shadow: inset -4px -4px 0 #35206a, inset 4px 4px 0 #6a45b5, 0 5px 0 0 #0e0519; }
   .menu .close:hover { background: #5a37a0; }
@@ -175,7 +171,7 @@
 <main>
   <h1>Music skills</h1>
   <p class="sub">Set each skill from 0 to 10, then share your build.</p>
-  <p id="viewing">Viewing a shared build. Change the bars to make it yours.</p>
+  <p id="viewing">Viewing a shared build. Reset to make it yours.</p>
 
   <div class="panel" id="skills"></div>
 
@@ -189,9 +185,9 @@
   <div class="menu">
     <h2 id="menu-title">Share</h2>
     <p>Pick what to copy.</p>
-    <button type="button" class="opt" data-kind="image"><span>Image</span><small>a picture of your skills</small></button>
-    <button type="button" class="opt" data-kind="link"><span>Link</span><small>opens your build</small></button>
-    <button type="button" class="opt" data-kind="text"><span>Text</span><small>skills as a list</small></button>
+    <button type="button" class="opt" data-kind="image">Image</button>
+    <button type="button" class="opt" data-kind="link">Link</button>
+    <button type="button" class="opt" data-kind="text">Text</button>
     <button type="button" class="close" id="close">Close</button>
     <div id="status" role="status" aria-live="polite"></div>
   </div>
@@ -223,10 +219,12 @@
       if (parsed.every(function (n) { return n >= 0 && n <= MAX; })) { values = parsed; fromLink = true; }
     }
   } catch (e) {}
+  var locked = fromLink;   // a shared build is read-only until Reset
   if (fromLink) document.getElementById("viewing").style.display = "block";
 
   /* ---------- Build the UI ---------- */
   var container = document.getElementById("skills");
+  if (locked) container.classList.add("locked");
   SKILLS.forEach(function (skill, i) {
     var wrap = document.createElement("div");
     wrap.className = "skill";
@@ -249,6 +247,7 @@
     bar.setAttribute("aria-labelledby", "skill-" + i);
     bar.setAttribute("aria-valuemin", "0");
     bar.setAttribute("aria-valuemax", String(MAX));
+    if (locked) bar.setAttribute("aria-readonly", "true");
     for (var b = 1; b <= MAX; b++) {
       var box = document.createElement("div");
       var col = colorFor(b);
@@ -271,6 +270,7 @@
     }
     var dragging = false;
     bar.addEventListener("pointerdown", function (e) {
+      if (locked) return;
       dragging = true;
       bar.setPointerCapture(e.pointerId);
       var v = valueFromPointer(e);
@@ -283,6 +283,7 @@
     bar.addEventListener("pointercancel", end);
 
     bar.addEventListener("keydown", function (e) {
+      if (locked) return;
       var v = values[i];
       if (e.key === "ArrowRight" || e.key === "ArrowUp") v++;
       else if (e.key === "ArrowLeft" || e.key === "ArrowDown") v--;
@@ -319,6 +320,7 @@
     valEls[i].innerHTML = v + " <small>/ " + MAX + "</small>";
   }
   function set(i, v) {
+    if (locked) return;
     v = Math.max(0, Math.min(MAX, Math.round(v)));
     if (v === values[i]) return;
     var old = values[i];
@@ -332,46 +334,61 @@
   /* ---------- Share image (drawn on a canvas) ---------- */
   var imgBlob = null, imgKey = "", imgTimer = null;
 
+  /* Draws the same two-column panel as the page, at 2x for crisp pixels. */
   function drawImage() {
-    var W = 900, PAD = 56, ROW = 104, TOP = 190;
-    var H = TOP + SKILLS.length * ROW + 70;
+    var S = 2, PAD = 28, PW = 860, ROW = 89, ROWS = SKILLS.length / 2;
+    var PH = ROWS * ROW + 4;
+    var W = PW + PAD * 2, H = PH + PAD + 38;
     var cv = document.createElement("canvas");
-    cv.width = W; cv.height = H;
+    cv.width = W * S; cv.height = H * S;
     var g = cv.getContext("2d");
+    g.scale(S, S);
     g.imageSmoothingEnabled = false;
 
     g.fillStyle = "#1a0b2e"; g.fillRect(0, 0, W, H);
 
-    g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "alphabetic";
-    g.font = '64px "Dela Gothic One", "Arial Black", sans-serif';
-    g.fillText("Music skills", W / 2, 105);
-    g.fillStyle = "#b79de6";
-    g.font = '32px "Jersey 10", monospace';
-    g.fillText("My current build", W / 2, 148);
+    var px = PAD, py = PAD;
+    g.fillStyle = "#0e0519"; g.fillRect(px - 4, py + 10 - 4, PW + 8, PH + 8);   // drop shadow
+    g.fillStyle = "#4a2a85"; g.fillRect(px - 4, py - 4, PW + 8, PH + 8);        // pixel border
+    g.fillStyle = "#2b1650"; g.fillRect(px, py, PW, PH);                        // panel
 
-    var px = PAD, pw = W - PAD * 2, py = TOP - 30, ph = SKILLS.length * ROW + 24;
-    g.fillStyle = "#4a2a85"; g.fillRect(px - 4, py - 4, pw + 8, ph + 8);
-    g.fillStyle = "#2b1650"; g.fillRect(px, py, pw, ph);
+    var inX = px + 24, colW = (PW - 48) / 2, cw = 378, gap = 4, bh = 24, bev = 3;
+    var boxW = Math.round((cw - gap * (MAX - 1)) / MAX);
+    var top0 = py + 2;
 
-    var bx = px + 28, bw = pw - 56, gap = 6, cw = (bw - gap * (MAX - 1)) / MAX, bh = 36;
+    /* dividers */
+    g.fillStyle = "#1a0b2e";
+    for (var r = 1; r < ROWS; r++) g.fillRect(inX, top0 + r * ROW, colW * 2, 4);
+    g.fillRect(inX + colW, top0, 4, ROWS * ROW);
+
     SKILLS.forEach(function (s, i) {
-      var y = TOP + i * ROW;
+      var col = i % 2, row = Math.floor(i / 2);
+      var x0 = col === 0 ? inX : inX + colW + 4 + 24;
+      var y0 = top0 + row * ROW + 4 + 12;
+      var v = values[i], tint = v > 0 ? colorFor(v).c : "#b79de6";
+
+      g.textBaseline = "alphabetic";
       g.textAlign = "left"; g.fillStyle = "#f3e9ff";
-      g.font = '36px "Jersey 10", monospace';
-      g.fillText(s, bx, y + 22);
-      g.textAlign = "right";
-      g.fillStyle = values[i] > 0 ? colorFor(values[i]).c : "#b79de6";
-      g.fillText(values[i] + " / " + MAX, bx + bw, y + 22);
+      g.font = '26px "Jersey 10", monospace';
+      g.fillText(s, x0, y0 + 23);
+
+      g.fillStyle = tint; g.textAlign = "right";
+      g.font = '20px "Jersey 10", monospace';
+      g.fillText(" / " + MAX, x0 + cw, y0 + 23);
+      var smallW = g.measureText(" / " + MAX).width;
+      g.font = '26px "Jersey 10", monospace';
+      g.fillText(String(v), x0 + cw - smallW, y0 + 23);
+
+      var by = y0 + 31 + 6;
       for (var k = 1; k <= MAX; k++) {
-        var x = Math.round(bx + (k - 1) * (cw + gap)), w = Math.round(cw);
-        var on = k <= values[i], col = colorFor(k);
-        g.fillStyle = on ? col.c : "#5d3da3"; g.fillRect(x, y + 38, w, bh);
-        g.fillStyle = on ? col.hi : "#8a68d6";
-        g.fillRect(x, y + 38, w, 4); g.fillRect(x, y + 38, 4, bh);
-        g.fillStyle = on ? col.lo : "#432880";
-        g.fillRect(x, y + 38 + bh - 4, w, 4); g.fillRect(x + w - 4, y + 38, 4, bh);
+        var x = x0 + (k - 1) * (boxW + gap);
+        var on = k <= v, c = colorFor(k);
+        g.fillStyle = on ? c.c : "#5d3da3"; g.fillRect(x, by, boxW, bh);
+        g.fillStyle = on ? c.hi : "#8a68d6";
+        g.fillRect(x, by, boxW, bev); g.fillRect(x, by, bev, bh);
+        g.fillStyle = on ? c.lo : "#432880";
+        g.fillRect(x, by + bh - bev, boxW, bev); g.fillRect(x + boxW - bev, by, bev, bh);
       }
-      if (i < SKILLS.length - 1) { g.fillStyle = "#1a0b2e"; g.fillRect(bx, y + ROW - 14, bw, 4); }
     });
 
     return new Promise(function (resolve) { cv.toBlob(resolve, "image/png"); });
@@ -382,8 +399,8 @@
     if (imgBlob && imgKey === key) return Promise.resolve(imgBlob);
     var fontsReady = (document.fonts && document.fonts.load)
       ? Promise.all([
-          document.fonts.load('64px "Dela Gothic One"'),
-          document.fonts.load('36px "Jersey 10"')
+          document.fonts.load('26px "Jersey 10"'),
+          document.fonts.load('20px "Jersey 10"')
         ]).catch(function () {})
       : Promise.resolve();
     return fontsReady.then(drawImage).then(function (blob) {
@@ -400,10 +417,25 @@
   function say(msg) { statusEl.textContent = msg; }
 
   function shareUrl() { return location.href.split("#")[0] + "#" + values.join(","); }
+  /* Fixed filler per skill: only the numbers change. */
+  var FILLER = [
+    " - - - - - ",        // Melody
+    " - - - - ",          // Harmony
+    "  - - - - - - ",     // Lyrics
+    " - - - - - ",        // Rhythm
+    "  - ",               // Arrangement
+    " - ",                // Sound Design
+    " - - - - - - ",      // Mixing
+    "  - - - "            // Mastering
+  ];
   function shareText() {
-    return "My music skills:\n" + SKILLS.map(function (s, i) {
-      return s + ": " + values[i] + "/" + MAX;
-    }).join("\n");
+    var rule = "===================";
+    var lines = SKILLS.map(function (s, i) {
+      var n = values[i] + "/" + MAX;
+      if (values[i] === MAX) n = "**" + n + "**";
+      return "**" + s + "**" + FILLER[i] + n;
+    });
+    return ["# My music skills:", rule].concat(lines, [rule]).join("\n");
   }
 
   function legacyCopy(str) {
@@ -475,6 +507,9 @@
   });
 
   document.getElementById("reset").addEventListener("click", function () {
+    locked = false;
+    container.classList.remove("locked");
+    bars.forEach(function (b) { b.removeAttribute("aria-readonly"); });
     SKILLS.forEach(function (_, i) { set(i, 0); });
     history.replaceState(null, "", location.pathname + location.search);
     document.getElementById("viewing").style.display = "none";
