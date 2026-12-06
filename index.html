@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music Skills</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1a0b2e;
+    --bg-dots: #22103d;
+    --panel: #2b1650;
+    --panel-edge: #4a2a85;
+    --box-off: #3b2269;
+    --box-on: #ffd23f;
+    --box-on-hi: #fff1a8;
+    --box-on-lo: #e08a00;
+    --text: #f3e9ff;
+    --muted: #a78bd6;
+    --accent: #38e8c6;
+    --pink: #ff5fa2;
+    --font: "Press Start 2P", ui-monospace, "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { image-rendering: pixelated; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 32px 16px 56px;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(var(--bg-dots) 2px, transparent 2px),
+      linear-gradient(90deg, var(--bg-dots) 2px, transparent 2px);
+    background-size: 32px 32px;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 12px;
+    line-height: 1.6;
+    -webkit-font-smoothing: none;
+    font-smooth: never;
+  }
+  main { max-width: 720px; margin: 0 auto; }
+
+  h1 {
+    margin: 0 0 8px;
+    font-size: clamp(20px, 5.5vw, 32px);
+    line-height: 1.3;
+    font-weight: normal;
+    color: var(--box-on);
+    text-shadow: 4px 4px 0 var(--pink);
+  }
+  .sub { margin: 0 0 28px; color: var(--muted); font-size: 10px; }
+
+  .panel {
+    background: var(--panel);
+    padding: 8px 20px;
+    /* pixel-notched border made of stacked shadows */
+    box-shadow:
+      0 -4px 0 0 var(--panel-edge),
+      0 4px 0 0 var(--panel-edge),
+      -4px 0 0 0 var(--panel-edge),
+      4px 0 0 0 var(--panel-edge),
+      0 12px 0 0 #0e0519;
+  }
+
+  .skill { padding: 18px 0; }
+  .skill + .skill { border-top: 4px dashed var(--bg); }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .name { font-size: 12px; }
+  .val { font-size: 12px; color: var(--accent); white-space: nowrap; }
+  .val small { color: var(--muted); font-size: 10px; }
+
+  .bar {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 4px;
+    touch-action: none;       /* lets us drag across boxes on touch screens */
+    cursor: pointer;
+    user-select: none;
+    outline: none;
+    padding: 4px;
+    margin: -4px;
+  }
+  .bar:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .box {
+    height: 34px;
+    background: var(--box-off);
+    box-shadow: inset -4px -4px 0 #2a1650, inset 4px 4px 0 #4d3086;
+  }
+  .box.on {
+    background: var(--box-on);
+    box-shadow: inset -4px -4px 0 var(--box-on-lo), inset 4px 4px 0 var(--box-on-hi);
+  }
+  .bar.max .box.on { background: var(--pink); box-shadow: inset -4px -4px 0 #c42a73, inset 4px 4px 0 #ffb0d2; }
+
+  .actions { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+  button {
+    font-family: var(--font);
+    font-size: 14px;
+    color: #1a0b2e;
+    background: var(--accent);
+    border: 0;
+    padding: 16px 22px;
+    cursor: pointer;
+    box-shadow:
+      inset -4px -4px 0 #1ba58b, inset 4px 4px 0 #a6fff0,
+      0 6px 0 0 #0e0519;
+  }
+  button:hover { background: #5cf5d8; }
+  button:active { transform: translateY(4px); box-shadow: inset -4px -4px 0 #1ba58b, inset 4px 4px 0 #a6fff0, 0 2px 0 0 #0e0519; }
+  button:focus-visible { outline: 3px solid var(--box-on); outline-offset: 3px; }
+  button.alt { background: var(--panel-edge); color: var(--text); box-shadow: inset -4px -4px 0 #35206a, inset 4px 4px 0 #6a45b5, 0 6px 0 0 #0e0519; }
+  button.alt:hover { background: #5a37a0; }
+
+  #status { color: var(--accent); font-size: 10px; min-height: 1.6em; }
+  #viewing { color: var(--pink); font-size: 10px; margin: 0 0 20px; display: none; }
+
+  @media (max-width: 480px) {
+    body { font-size: 10px; }
+    .box { height: 28px; }
+    .name, .val { font-size: 10px; }
+    .panel { padding: 4px 14px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Music skills</h1>
+  <p class="sub">Set each skill from 0 to 10, then share your build.</p>
+  <p id="viewing">Viewing a shared build. Change the bars to make it yours.</p>
+
+  <div class="panel" id="skills"></div>
+
+  <div class="actions">
+    <button id="share" type="button">Share</button>
+    <button id="reset" type="button" class="alt">Reset</button>
+    <span id="status" role="status" aria-live="polite"></span>
+  </div>
+</main>
+
+<script>
+(function () {
+  var SKILLS = ["Melody", "Harmony", "Lyrics", "Rhythm", "Arrangement", "Sound Design", "Mixing", "Mastering"];
+  var MAX = 10;
+  var values = SKILLS.map(function () { return 0; });
+  var bars = [], valEls = [];
+
+  /* ---------- Load from a shared link (#5,3,0,...) ---------- */
+  var fromLink = false;
+  try {
+    var parts = location.hash.replace("#", "").split(",");
+    if (parts.length === SKILLS.length) {
+      var parsed = parts.map(function (p) { return parseInt(p, 10); });
+      if (parsed.every(function (n) { return n >= 0 && n <= MAX; })) {
+        values = parsed;
+        fromLink = true;
+      }
+    }
+  } catch (e) {}
+  if (fromLink) document.getElementById("viewing").style.display = "block";
+
+  /* ---------- Build the UI ---------- */
+  var container = document.getElementById("skills");
+  SKILLS.forEach(function (skill, i) {
+    var wrap = document.createElement("div");
+    wrap.className = "skill";
+
+    var row = document.createElement("div");
+    row.className = "row";
+    var name = document.createElement("span");
+    name.className = "name";
+    name.id = "skill-" + i;
+    name.textContent = skill;
+    var val = document.createElement("span");
+    val.className = "val";
+    row.appendChild(name);
+    row.appendChild(val);
+
+    var bar = document.createElement("div");
+    bar.className = "bar";
+    bar.tabIndex = 0;
+    bar.setAttribute("role", "slider");
+    bar.setAttribute("aria-labelledby", "skill-" + i);
+    bar.setAttribute("aria-valuemin", "0");
+    bar.setAttribute("aria-valuemax", String(MAX));
+    for (var b = 0; b < MAX; b++) {
+      var box = document.createElement("div");
+      box.className = "box";
+      bar.appendChild(box);
+    }
+
+    /* Whole numbers only: the value is always the index of a box. */
+    function valueFromPointer(e) {
+      var kids = bar.children, x = e.clientX;
+      var first = kids[0].getBoundingClientRect();
+      if (x < first.left) return 0;
+      for (var k = 0; k < kids.length; k++) {
+        var r = kids[k].getBoundingClientRect();
+        if (x <= r.right + 2) return k + 1;
+      }
+      return MAX;
+    }
+    var dragging = false, startValue = 0, moved = false;
+    bar.addEventListener("pointerdown", function (e) {
+      dragging = true; moved = false; startValue = values[i];
+      bar.setPointerCapture(e.pointerId);
+      var v = valueFromPointer(e);
+      /* tapping the lowest filled box again clears it by one step */
+      if (v === startValue && v === 1) v = 0;
+      set(i, v);
+    });
+    bar.addEventListener("pointermove", function (e) {
+      if (!dragging) return;
+      moved = true;
+      set(i, valueFromPointer(e));
+    });
+    function end(e) { dragging = false; }
+    bar.addEventListener("pointerup", end);
+    bar.addEventListener("pointercancel", end);
+
+    bar.addEventListener("keydown", function (e) {
+      var v = values[i];
+      if (e.key === "ArrowRight" || e.key === "ArrowUp") v++;
+      else if (e.key === "ArrowLeft" || e.key === "ArrowDown") v--;
+      else if (e.key === "Home") v = 0;
+      else if (e.key === "End") v = MAX;
+      else return;
+      e.preventDefault();
+      set(i, v);
+    });
+
+    wrap.appendChild(row);
+    wrap.appendChild(bar);
+    container.appendChild(wrap);
+    bars.push(bar);
+    valEls.push(val);
+  });
+
+  function render(i) {
+    var kids = bars[i].children;
+    for (var k = 0; k < kids.length; k++) {
+      kids[k].className = "box" + (k < values[i] ? " on" : "");
+    }
+    bars[i].className = "bar" + (values[i] === MAX ? " max" : "");
+    bars[i].setAttribute("aria-valuenow", String(values[i]));
+    valEls[i].innerHTML = values[i] + " <small>/ " + MAX + "</small>";
+  }
+  function set(i, v) {
+    v = Math.max(0, Math.min(MAX, Math.round(v)));
+    if (v === values[i]) return;
+    values[i] = v;
+    render(i);
+    history.replaceState(null, "", "#" + values.join(","));
+    say("");
+  }
+  SKILLS.forEach(function (_, i) { render(i); });
+
+  /* ---------- Share / Reset ---------- */
+  var statusEl = document.getElementById("status");
+  function say(msg) { statusEl.textContent = msg; }
+
+  function shareUrl() {
+    return location.href.split("#")[0] + "#" + values.join(",");
+  }
+  function shareText() {
+    return "My music skills:\n" + SKILLS.map(function (s, i) {
+      return s + " " + values[i] + "/" + MAX;
+    }).join("\n");
+  }
+  function copy(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy") ? resolve() : reject(); } catch (e) { reject(e); }
+      document.body.removeChild(ta);
+    });
+  }
+
+  document.getElementById("share").addEventListener("click", function () {
+    var url = shareUrl();
+    if (navigator.share) {
+      navigator.share({ title: "My music skills", text: shareText(), url: url })
+        .catch(function () { /* cancelled */ });
+    } else {
+      copy(url).then(function () { say("Link copied!"); },
+                     function () { say("Copy failed. Copy the address bar link."); });
+    }
+  });
+
+  document.getElementById("reset").addEventListener("click", function () {
+    values = SKILLS.map(function () { return 0; });
+    SKILLS.forEach(function (_, i) { render(i); });
+    history.replaceState(null, "", location.pathname + location.search);
+    document.getElementById("viewing").style.display = "none";
+    say("Reset to 0.");
+  });
+})();
+</script>
+</body>
+</html>
