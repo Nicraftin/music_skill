@@ -6,18 +6,18 @@
 <title>Music Skills</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Jersey+10&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #1a0b2e;
     --panel: #2b1650;
     --panel-edge: #4a2a85;
     --off: #5d3da3;
-    --off-shadow: inset -4px -4px 0 #432880, inset 4px 4px 0 #8a68d6;
+    --off-shadow: inset -3px -3px 0 #432880, inset 3px 3px 0 #8a68d6;
     --text: #f3e9ff;
     --muted: #b79de6;
     --accent: #38e8c6;
-    --pixel: "Pixelify Sans", ui-monospace, "Courier New", monospace;
+    --pixel: "Jersey 10", ui-monospace, "Courier New", monospace;
     --display: "Dela Gothic One", "Arial Black", system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
@@ -25,56 +25,63 @@
   body {
     margin: 0;
     min-height: 100vh;
-    padding: 40px 16px 64px;
+    padding: 22px 16px 28px;
     background: var(--bg);
     color: var(--text);
     font-family: var(--pixel);
-    font-size: 18px;
-    line-height: 1.4;
+    font-size: 22px;
+    line-height: 1.2;
   }
-  main { max-width: 720px; margin: 0 auto; }
+  main { max-width: 900px; margin: 0 auto; }
 
   h1 {
-    margin: 0 0 10px;
+    margin: 0 0 4px;
     text-align: center;
     font-family: var(--display);
     font-weight: normal;
-    font-size: clamp(30px, 8vw, 46px);
+    font-size: clamp(26px, 6vw, 36px);
     line-height: 1.1;
     color: #fff;
   }
-  .sub, #viewing { text-align: center; margin: 0 0 24px; font-size: 18px; }
+  .sub, #viewing { text-align: center; margin: 0 0 16px; font-size: 22px; }
   .sub { color: var(--muted); }
   #viewing { color: #ff9d6b; display: none; margin-top: -10px; }
 
   .panel {
+    display: grid;
+    grid-template-columns: 1fr;
     background: var(--panel);
-    padding: 8px 22px;
+    padding: 4px 18px;
     box-shadow:
-      0 -4px 0 0 var(--panel-edge),
-      0 4px 0 0 var(--panel-edge),
-      -4px 0 0 0 var(--panel-edge),
-      4px 0 0 0 var(--panel-edge),
-      0 12px 0 0 #0e0519;
+      0 -4px 0 0 var(--panel-edge), 0 4px 0 0 var(--panel-edge),
+      -4px 0 0 0 var(--panel-edge), 4px 0 0 0 var(--panel-edge),
+      0 10px 0 0 #0e0519;
   }
 
-  .skill { padding: 20px 0; }
+  .skill { padding: 12px 0; }
   .skill + .skill { border-top: 4px solid var(--bg); }
   .row {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
     gap: 12px;
-    margin-bottom: 12px;
+    margin-bottom: 6px;
   }
-  .name { font-size: 22px; font-weight: 600; }
-  .val { font-size: 22px; font-weight: 600; white-space: nowrap; color: var(--muted); }
-  .val small { color: var(--muted); font-size: 16px; font-weight: 400; }
+  .name, .val { font-size: 26px; }
+  .val { white-space: nowrap; color: var(--muted); }
+  .val small { font-size: 20px; }
+
+  @media (min-width: 761px) {
+    .panel { grid-template-columns: 1fr 1fr; padding: 2px 24px; }
+    .skill:nth-child(odd)  { padding-right: 24px; }
+    .skill:nth-child(even) { padding-left: 24px; border-left: 4px solid var(--bg); }
+    .skill:nth-child(2) { border-top: 0; }
+  }
 
   .bar {
     display: grid;
     grid-template-columns: repeat(10, 1fr);
-    gap: 5px;
+    gap: 4px;
     touch-action: none;
     cursor: pointer;
     user-select: none;
@@ -85,66 +92,82 @@
   .bar:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
   .box {
-    height: 36px;
+    height: 24px;
     background: var(--off);
     box-shadow: var(--off-shadow);
   }
   .box.on {
     background: var(--c);
-    box-shadow: inset -4px -4px 0 var(--lo), inset 4px 4px 0 var(--hi);
+    box-shadow: inset -3px -3px 0 var(--lo), inset 3px 3px 0 var(--hi);
   }
 
-  /* Filling: the box lights up white-hot, then stamps down into its colour. */
-  .box.pop  { animation: pop 300ms steps(3, end) both; animation-delay: var(--d, 0ms); }
-  /* Unfilling: the box shrinks to a pixel, then snaps back empty. */
-  .box.drop { animation: drop 300ms steps(3, end) both; animation-delay: var(--d, 0ms); }
-
+  /* Filling: a quick brighten and a tiny stamp, rippling outward. */
+  .box.pop { animation: pop 180ms steps(2, end) both; animation-delay: var(--d, 0ms); }
   @keyframes pop {
     0%   { background: var(--off); box-shadow: var(--off-shadow); transform: scale(1); }
-    30%  { background: #fff; box-shadow: none; transform: scale(1.3); }
-    60%  { background: var(--c); box-shadow: inset -4px -4px 0 var(--lo), inset 4px 4px 0 var(--hi); transform: scale(.85); }
-    100% { background: var(--c); box-shadow: inset -4px -4px 0 var(--lo), inset 4px 4px 0 var(--hi); transform: scale(1); }
+    45%  { background: var(--hi); box-shadow: inset -3px -3px 0 var(--c), inset 3px 3px 0 var(--hi); transform: scale(1.1); }
+    100% { background: var(--c); box-shadow: inset -3px -3px 0 var(--lo), inset 3px 3px 0 var(--hi); transform: scale(1); }
   }
-  @keyframes drop {
-    0%   { background: var(--c); box-shadow: inset -4px -4px 0 var(--lo), inset 4px 4px 0 var(--hi); transform: scale(1); }
-    50%  { background: var(--c); box-shadow: inset -4px -4px 0 var(--lo), inset 4px 4px 0 var(--hi); transform: scale(.35); }
-    100% { background: var(--off); box-shadow: var(--off-shadow); transform: scale(1); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .box.pop, .box.drop { animation: none; }
-  }
+  @media (prefers-reduced-motion: reduce) { .box.pop { animation: none; } }
 
-  .actions { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 18px; align-items: center; justify-content: center; }
+  .actions { margin-top: 24px; display: flex; gap: 16px; justify-content: center; }
   button {
     font-family: var(--pixel);
-    font-weight: 600;
-    font-size: 22px;
+    font-size: 26px;
     color: #1a0b2e;
     background: var(--accent);
     border: 0;
-    padding: 14px 28px;
+    padding: 8px 26px;
     cursor: pointer;
-    box-shadow: inset -4px -4px 0 #1ba58b, inset 4px 4px 0 #a6fff0, 0 6px 0 0 #0e0519;
+    box-shadow: inset -4px -4px 0 #1ba58b, inset 4px 4px 0 #a6fff0, 0 5px 0 0 #0e0519;
   }
   button:hover { background: #5cf5d8; }
-  button:active { transform: translateY(4px); box-shadow: inset -4px -4px 0 #1ba58b, inset 4px 4px 0 #a6fff0, 0 2px 0 0 #0e0519; }
+  button:active { transform: translateY(3px); box-shadow: inset -4px -4px 0 #1ba58b, inset 4px 4px 0 #a6fff0, 0 2px 0 0 #0e0519; }
   button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   button.reset {
     color: #fff;
     background: #e0303f;
-    box-shadow: inset -4px -4px 0 #9c1522, inset 4px 4px 0 #ff8a93, 0 6px 0 0 #0e0519;
+    box-shadow: inset -4px -4px 0 #9c1522, inset 4px 4px 0 #ff8a93, 0 5px 0 0 #0e0519;
   }
   button.reset:hover { background: #f0414f; }
   button.reset:active { box-shadow: inset -4px -4px 0 #9c1522, inset 4px 4px 0 #ff8a93, 0 2px 0 0 #0e0519; }
 
-  #status { flex-basis: 100%; text-align: center; color: var(--accent); font-size: 18px; min-height: 1.4em; }
+  /* ---- Share menu ---- */
+  dialog {
+    border: 0; padding: 0; background: transparent; color: var(--text);
+    width: min(92vw, 380px); overflow: visible;
+  }
+  dialog::backdrop { background: rgba(10, 3, 20, .78); }
+  .menu {
+    background: var(--panel);
+    padding: 18px 20px 20px;
+    box-shadow:
+      0 -4px 0 0 var(--panel-edge), 0 4px 0 0 var(--panel-edge),
+      -4px 0 0 0 var(--panel-edge), 4px 0 0 0 var(--panel-edge),
+      0 10px 0 0 #0e0519;
+  }
+  .menu h2 { margin: 0 0 4px; text-align: center; font-family: var(--display); font-weight: normal; font-size: 24px; color: #fff; }
+  .menu p { margin: 0 0 14px; text-align: center; color: var(--muted); font-size: 20px; }
+  .menu .opt {
+    display: flex; justify-content: space-between; align-items: baseline;
+    width: 100%; margin-bottom: 12px; text-align: left; padding: 8px 14px;
+  }
+  .menu .opt span { font-size: 26px; }
+  .menu .opt small { font-size: 19px; opacity: .75; }
+  .menu .close { width: 100%; margin-top: 4px; color: var(--text); background: var(--panel-edge);
+    box-shadow: inset -4px -4px 0 #35206a, inset 4px 4px 0 #6a45b5, 0 5px 0 0 #0e0519; }
+  .menu .close:hover { background: #5a37a0; }
+  #status { min-height: 1.2em; margin: 4px 0 0; text-align: center; color: var(--accent); font-size: 21px; }
 
-  @media (max-width: 480px) {
-    body { font-size: 16px; }
-    .box { height: 30px; }
-    .name, .val { font-size: 19px; }
-    .panel { padding: 4px 14px; }
-    .bar { gap: 4px; }
+  @media (max-width: 760px) {
+    .box { height: 22px; }
+    .panel { padding: 2px 14px; }
+    .skill { padding: 9px 0; }
+  }
+  @media (max-height: 640px) and (min-width: 761px) {
+    body { padding-top: 12px; }
+    .skill { padding: 8px 0; }
+    .actions { margin-top: 18px; }
   }
 </style>
 </head>
@@ -159,9 +182,20 @@
   <div class="actions">
     <button id="share" type="button">Share</button>
     <button id="reset" type="button" class="reset">Reset</button>
-    <span id="status" role="status" aria-live="polite"></span>
   </div>
 </main>
+
+<dialog id="menu" aria-labelledby="menu-title">
+  <div class="menu">
+    <h2 id="menu-title">Share</h2>
+    <p>Pick what to copy.</p>
+    <button type="button" class="opt" data-kind="image"><span>Image</span><small>a picture of your skills</small></button>
+    <button type="button" class="opt" data-kind="link"><span>Link</span><small>opens your build</small></button>
+    <button type="button" class="opt" data-kind="text"><span>Text</span><small>skills as a list</small></button>
+    <button type="button" class="close" id="close">Close</button>
+    <div id="status" role="status" aria-live="polite"></div>
+  </div>
+</dialog>
 
 <script>
 (function () {
@@ -170,9 +204,9 @@
   var values = SKILLS.map(function () { return 0; });
   var bars = [], valEls = [];
 
-  /* One colour per number: yellow at 1, sliding step by step to red at 10. */
-  function colorFor(n) {                       // n = 1..10
-    var hue = 48 - (n - 1) * (46 / (MAX - 1)); // 48 (yellow) -> 2 (red)
+  /* One colour per number: yellow at 1, stepping to red at 10. */
+  function colorFor(n) {
+    var hue = 48 - (n - 1) * (46 / (MAX - 1));
     return {
       c:  "hsl(" + hue + ",100%,58%)",
       hi: "hsl(" + hue + ",100%,80%)",
@@ -186,10 +220,7 @@
     var parts = location.hash.replace("#", "").split(",");
     if (parts.length === SKILLS.length) {
       var parsed = parts.map(function (p) { return parseInt(p, 10); });
-      if (parsed.every(function (n) { return n >= 0 && n <= MAX; })) {
-        values = parsed;
-        fromLink = true;
-      }
+      if (parsed.every(function (n) { return n >= 0 && n <= MAX; })) { values = parsed; fromLink = true; }
     }
   } catch (e) {}
   if (fromLink) document.getElementById("viewing").style.display = "block";
@@ -225,9 +256,7 @@
       box.style.setProperty("--c", col.c);
       box.style.setProperty("--hi", col.hi);
       box.style.setProperty("--lo", col.lo);
-      box.addEventListener("animationend", function (e) {
-        e.currentTarget.classList.remove("pop", "drop");
-      });
+      box.addEventListener("animationend", function (e) { e.currentTarget.classList.remove("pop"); });
       bar.appendChild(box);
     }
 
@@ -248,9 +277,7 @@
       if (v === 1 && values[i] === 1) v = 0;   // tap the first box again to clear it
       set(i, v);
     });
-    bar.addEventListener("pointermove", function (e) {
-      if (dragging) set(i, valueFromPointer(e));
-    });
+    bar.addEventListener("pointermove", function (e) { if (dragging) set(i, valueFromPointer(e)); });
     function end() { dragging = false; }
     bar.addEventListener("pointerup", end);
     bar.addEventListener("pointercancel", end);
@@ -273,19 +300,19 @@
     valEls.push(val);
   });
 
-  /* Only touch boxes whose state changed, so running animations are not cut off. */
+  /* Only changed boxes are touched. Filling animates; emptying is instant. */
   function render(i, oldV, animate) {
     var kids = bars[i].children, v = values[i];
     for (var k = 0; k < kids.length; k++) {
       var should = k < v, box = kids[k];
       if (should === box.classList.contains("on")) continue;
       box.classList.toggle("on", should);
-      if (!animate) continue;
-      box.classList.remove("pop", "drop");
-      void box.offsetWidth;                                   // restart animation
-      var step = should ? (k - oldV) : (oldV - 1 - k);        // ripple outward from the edge
-      box.style.setProperty("--d", Math.max(0, step) * 35 + "ms");
-      box.classList.add(should ? "pop" : "drop");
+      box.classList.remove("pop");
+      if (should && animate) {
+        void box.offsetWidth;
+        box.style.setProperty("--d", Math.max(0, k - oldV) * 20 + "ms");
+        box.classList.add("pop");
+      }
     }
     bars[i].setAttribute("aria-valuenow", String(v));
     valEls[i].style.color = v > 0 ? colorFor(v).c : "";
@@ -298,7 +325,6 @@
     values[i] = v;
     render(i, old, true);
     history.replaceState(null, "", "#" + values.join(","));
-    say("");
     scheduleImage();
   }
   SKILLS.forEach(function (_, i) { render(i, 0, false); });
@@ -320,7 +346,7 @@
     g.font = '64px "Dela Gothic One", "Arial Black", sans-serif';
     g.fillText("Music skills", W / 2, 105);
     g.fillStyle = "#b79de6";
-    g.font = '600 26px "Pixelify Sans", monospace';
+    g.font = '32px "Jersey 10", monospace';
     g.fillText("My current build", W / 2, 148);
 
     var px = PAD, pw = W - PAD * 2, py = TOP - 30, ph = SKILLS.length * ROW + 24;
@@ -331,7 +357,7 @@
     SKILLS.forEach(function (s, i) {
       var y = TOP + i * ROW;
       g.textAlign = "left"; g.fillStyle = "#f3e9ff";
-      g.font = '600 28px "Pixelify Sans", monospace';
+      g.font = '36px "Jersey 10", monospace';
       g.fillText(s, bx, y + 22);
       g.textAlign = "right";
       g.fillStyle = values[i] > 0 ? colorFor(values[i]).c : "#b79de6";
@@ -357,7 +383,7 @@
     var fontsReady = (document.fonts && document.fonts.load)
       ? Promise.all([
           document.fonts.load('64px "Dela Gothic One"'),
-          document.fonts.load('600 28px "Pixelify Sans"')
+          document.fonts.load('36px "Jersey 10"')
         ]).catch(function () {})
       : Promise.resolve();
     return fontsReady.then(drawImage).then(function (blob) {
@@ -365,57 +391,93 @@
       return blob;
     });
   }
-  /* Pre-build so Share can open the share sheet instantly (browsers want a fresh tap). */
-  function scheduleImage() {
-    clearTimeout(imgTimer);
-    imgTimer = setTimeout(buildImage, 250);
-  }
+  function scheduleImage() { clearTimeout(imgTimer); imgTimer = setTimeout(buildImage, 250); }
   scheduleImage();
 
-  /* ---------- Share / Reset ---------- */
+  /* ---------- Share menu: copy image / link / text ---------- */
+  var menu = document.getElementById("menu");
   var statusEl = document.getElementById("status");
   function say(msg) { statusEl.textContent = msg; }
 
   function shareUrl() { return location.href.split("#")[0] + "#" + values.join(","); }
   function shareText() {
     return "My music skills:\n" + SKILLS.map(function (s, i) {
-      return s + " " + values[i] + "/" + MAX;
-    }).join("\n") + "\n" + shareUrl();
-  }
-  function copyLink() {
-    var url = shareUrl();
-    var done = function () { say("Link copied!"); };
-    var fail = function () { say("Copy failed. Copy the link from the address bar."); };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(done, fail);
-    } else {
-      var ta = document.createElement("textarea");
-      ta.value = url; document.body.appendChild(ta); ta.select();
-      try { document.execCommand("copy") ? done() : fail(); } catch (e) { fail(); }
-      document.body.removeChild(ta);
-    }
+      return s + ": " + values[i] + "/" + MAX;
+    }).join("\n");
   }
 
-  document.getElementById("share").addEventListener("click", function () {
-    /* Image first: if this device can share files, send the picture (with the link in the text). */
-    buildImage().then(function (blob) {
-      var file = new File([blob], "music-skills.png", { type: "image/png" });
-      if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
-        return navigator.share({ files: [file], title: "My music skills", text: shareText() })
-          .catch(function (err) {
-            if (err && err.name === "AbortError") return;   // person closed the sheet
-            copyLink();
-          });
+  function legacyCopy(str) {
+    var ta = document.createElement("textarea");
+    ta.value = str;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copyText(str) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(str).catch(function () {
+        if (!legacyCopy(str)) throw new Error("copy failed");
+      });
+    }
+    return legacyCopy(str) ? Promise.resolve() : Promise.reject(new Error("copy failed"));
+  }
+  function copyImage() {
+    if (!(navigator.clipboard && navigator.clipboard.write && window.ClipboardItem)) {
+      return Promise.reject(new Error("unsupported"));
+    }
+    /* Passing a promise keeps the click's permission alive in Safari and Chrome. */
+    return navigator.clipboard.write([new ClipboardItem({ "image/png": buildImage() })]);
+  }
+  function downloadImage() {
+    return buildImage().then(function (blob) {
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "music-skills.png";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    });
+  }
+
+  function openMenu() {
+    say("");
+    buildImage();
+    if (menu.showModal) menu.showModal(); else menu.setAttribute("open", "");
+  }
+  function closeMenu() { if (menu.close) menu.close(); else menu.removeAttribute("open"); }
+
+  document.getElementById("share").addEventListener("click", openMenu);
+  document.getElementById("close").addEventListener("click", closeMenu);
+  menu.addEventListener("click", function (e) { if (e.target === menu) closeMenu(); });
+
+  menu.querySelectorAll(".opt").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var kind = btn.getAttribute("data-kind");
+      if (kind === "image") {
+        copyImage().then(
+          function () { say("Image copied!"); },
+          function () {
+            downloadImage().then(function () { say("Can't copy images here. Saved it instead."); });
+          }
+        );
+      } else if (kind === "link") {
+        copyText(shareUrl()).then(function () { say("Link copied!"); },
+                                  function () { say("Copy failed. Use the address bar."); });
+      } else {
+        copyText(shareText()).then(function () { say("Text copied!"); },
+                                   function () { say("Copy failed."); });
       }
-      copyLink();
-    }).catch(copyLink);
+    });
   });
 
   document.getElementById("reset").addEventListener("click", function () {
     SKILLS.forEach(function (_, i) { set(i, 0); });
     history.replaceState(null, "", location.pathname + location.search);
     document.getElementById("viewing").style.display = "none";
-    say("Reset to 0.");
   });
 })();
 </script>
